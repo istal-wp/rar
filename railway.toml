@@ -1,0 +1,25 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "/docker-entrypoint.sh apache2-foreground"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+[[services]]
+name = "web"
+
+[services.healthcheck]
+path = "/login.php"
+initialDelaySeconds = 10
+periodSeconds = 30
+timeoutSeconds = 10
+failureThreshold = 3
+
+# ── Cron jobs ────────────────────────────────────────────────────────────────
+# Runs the automation engine every 5 minutes.
+# Set CRON_SECRET env var in Railway dashboard to secure the endpoint.
+[[crons]]
+schedule = "*/5 * * * *"
+command = "php /var/www/html/api/cron.php"
